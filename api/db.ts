@@ -465,7 +465,14 @@ async function runMigrations() {
     await sql`ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS ip_address TEXT`
     await sql`ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS user_agent TEXT`
     await sql`ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS status_code INTEGER`
-    await sql`ALTER TABLE audit_logs ALTER COLUMN IF EXISTS entity_type DROP NOT NULL`
+    await sql`
+      DO $$
+      BEGIN
+        IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'audit_logs' AND column_name = 'entity_type' AND is_nullable = 'NO') THEN
+          ALTER TABLE audit_logs ALTER COLUMN entity_type DROP NOT NULL;
+        END IF;
+      END $$
+    `
     await sql`CREATE INDEX IF NOT EXISTS idx_audit_logs_tenant ON audit_logs(tenant_id)`
     await sql`CREATE INDEX IF NOT EXISTS idx_audit_logs_user ON audit_logs(user_id)`
     await sql`CREATE INDEX IF NOT EXISTS idx_audit_logs_created ON audit_logs(created_at)`
