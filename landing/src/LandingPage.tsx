@@ -53,8 +53,8 @@ const PLAN_DESCRIPTIONS: Record<string, string> = {
 }
 
 const PLAN_CTA: Record<string, string> = {
-  trial: 'Start free trial',
-  professional: 'Start free trial',
+  trial: 'Get started',
+  professional: 'Get started',
   enterprise: 'Talk to sales',
 }
 
@@ -104,9 +104,9 @@ const FEATURE_COPY: Record<TabKey, { k: string; t: string; x: string; b: string[
 }
 
 const TABS: { key: TabKey; label: string }[] = [
+  { key: 'handover', label: 'Handover & continuity' },
   { key: 'visit', label: 'During a visit' },
   { key: 'meds', label: 'Medication' },
-  { key: 'handover', label: 'Handover' },
   { key: 'oversight', label: 'Oversight' },
 ]
 
@@ -115,7 +115,7 @@ const COPILOT_PROMPT = 'What should I know before I complete Margaret’s visit?
 export default function LandingPage() {
   const [plans, setPlans] = useState<Plan[]>(FALLBACK_PLANS)
   const [scrolled, setScrolled] = useState(false)
-  const [tab, setTab] = useState<TabKey>('visit')
+  const [tab, setTab] = useState<TabKey>('handover')
   const [typed, setTyped] = useState('')
   const [showAnswer, setShowAnswer] = useState(false)
   const stageRef = useRef<HTMLDivElement>(null)
@@ -253,6 +253,10 @@ export default function LandingPage() {
 .roles{background:var(--ink);color:#fff}.roles .h2{max-width:780px}.roles .lead{color:rgba(255,255,255,.55)}.roles-grid{display:grid;grid-template-columns:1.1fr .9fr .9fr;gap:14px;margin-top:44px}.role-card{border-radius:24px;padding:28px;min-height:360px;position:relative;overflow:hidden}.role-card.carer{background:linear-gradient(145deg,var(--green),#67ead4);color:var(--ink)}.role-card.supervisor,.role-card.manager{background:#102d24;border:1px solid rgba(255,255,255,.08)}.role-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;opacity:.7}.role-card h3{font-family:var(--fd);font-size:30px;line-height:1.08;letter-spacing:-.035em;margin:18px 0 12px}.role-card p{font-size:13px;line-height:1.7;opacity:.7}.role-list{margin-top:22px;display:grid;gap:9px}.role-list div{font-size:12px;display:flex;gap:9px}.role-list i{font-style:normal;font-weight:800}.role-orb{position:absolute;width:180px;height:180px;border-radius:50%;right:-60px;bottom:-60px;background:rgba(255,255,255,.13)}
 /* AI SECTION */
 .ai-section{background:#fff}.ai-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:65px;align-items:center}.ai-demo{background:linear-gradient(145deg,#0b2019,#0e382d);border-radius:30px;padding:24px;box-shadow:var(--shadow);min-height:480px;position:relative;overflow:hidden}.ai-demo:before{content:'';position:absolute;width:260px;height:260px;border-radius:50%;background:rgba(24,208,174,.12);right:-60px;top:-70px;filter:blur(6px)}.copilot-head{display:flex;justify-content:space-between;align-items:center;color:#fff}.copilot-head b{font-family:var(--fd);font-size:18px}.live-pill{font-size:9px;padding:6px 8px;border-radius:999px;background:rgba(24,208,174,.15);color:#8ff2dd}.prompt{margin-top:22px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);padding:13px;border-radius:14px;color:#fff;font-size:11px}.answer{margin-top:12px;background:#fff;border-radius:16px;padding:16px}.answer small{font-size:9px;color:var(--green2);font-weight:800;text-transform:uppercase}.answer h4{font-size:13px;margin:8px 0}.answer p{font-size:10px;line-height:1.65;color:var(--muted)}.alert-box{margin-top:12px;background:#fff7ea;border:1px solid #f4ddb5;border-radius:14px;padding:13px;font-size:10px;line-height:1.55;color:#765b26}.ai-points{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px}.ai-point{border:1px solid var(--line);border-radius:17px;padding:17px}.ai-point b{font-size:13px}.ai-point p{font-size:11px;line-height:1.6;color:var(--muted);margin:7px 0 0}
+/* CONTINUITY */
+.continuity{background:linear-gradient(180deg,var(--mint2),#fff)}.continuity-head{max-width:780px}.cont-flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;gap:12px;align-items:stretch;margin-top:46px}.cont-step{display:flex;flex-direction:column;gap:10px}.cont-day{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}.cont-card{flex:1;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow2)}.cont-card b{display:block;font-size:12px;margin:9px 0 6px}.cont-card p{font-size:10.5px;line-height:1.6;color:var(--muted);margin:0}.cont-card small{display:block;margin-top:11px;font-size:9px;color:var(--green2);font-weight:700}.cont-tag{font-size:8px;font-weight:800;padding:5px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.07em}.cont-tag.recorded{background:var(--mint);color:var(--deep)}.cont-tag.handed{background:#e3f0ff;color:#1d4e8f}.cont-tag.ack{background:#fff0d9;color:#8f5a1d}.cont-tag.managed{background:#0c241c;color:#a8f7e7}.cont-arrow{display:flex;align-items:center;justify-content:center;color:var(--green);font-size:20px;font-weight:800;padding-top:32px}.cont-note{margin-top:28px;font-size:12px;line-height:1.7;color:var(--muted);max-width:720px}
+/* STORY */
+.story{background:#fff}.story-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:60px;align-items:center}.story-card{background:var(--off);border:1px solid var(--line);border-radius:26px;padding:36px;position:relative}.story-quote-mark{font-family:var(--fd);font-size:96px;color:var(--green);line-height:.5;margin-top:18px}.story-quote{font-family:var(--fd);font-size:23px;line-height:1.35;letter-spacing:-.02em;color:var(--ink);margin:14px 0 26px}.story-sign b{display:block;font-size:13px}.story-sign span{font-size:11px;color:var(--muted);display:block;margin-top:4px}
 /* COMPLIANCE */
 .compliance{background:var(--off)}.compliance-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:60px;align-items:center}.security-board{display:grid;grid-template-columns:1fr 1fr;gap:12px}.security-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px}.security-card.wide{grid-column:1/-1;background:var(--ink);color:#fff}.security-icon{width:42px;height:42px;border-radius:13px;background:var(--mint);display:grid;place-items:center;margin-bottom:18px}.security-card h3{font-family:var(--fd);font-size:18px;margin:0 0 7px}.security-card p{font-size:12px;line-height:1.65;color:var(--muted);margin:0}.security-card.wide p{color:rgba(255,255,255,.58)}
 /* PRICING */
@@ -334,8 +338,8 @@ footer{background:#071a14;color:#fff;padding:58px 0 28px}.footer-grid{display:gr
 .prompt .caret{display:inline-block;width:2px;height:1em;background:var(--green);vertical-align:-2px;margin-left:2px;animation:caretBlink .8s infinite}
 .answer{animation:popIn .45s cubic-bezier(.22,.8,.3,1) both}
 .alert-box{animation:fadeUp .5s .15s cubic-bezier(.22,.8,.3,1) both}
-@media(max-width:1050px){.nav-links{display:none}.mobile-toggle{display:block}.hero-grid,.problem-grid,.ai-grid,.compliance-grid{grid-template-columns:1fr}.hero{padding-top:120px}.product-stage{min-height:620px}.problem-copy{position:static}.roles-grid{grid-template-columns:1fr 1fr}.role-card.carer{grid-column:1/-1}.showcase-card{grid-template-columns:1fr}.pricing-grid{grid-template-columns:1fr}.price-card.featured{transform:none}.cta-shell{grid-template-columns:1fr}.cta-actions{flex-direction:row}.footer-grid{grid-template-columns:1fr 1fr}}
-@media(max-width:760px){.container{width:min(100% - 24px,1200px)}.section{padding:78px 0}.site-nav{padding:10px 0}.nav-actions .btn-ghost,.nav-actions .btn-primary{display:none}.hero{min-height:auto;padding:104px 0 55px}.hero-grid{gap:34px}.hero h1{font-size:52px}.product-stage{min-height:510px}.desktop{position:relative;width:100%;top:auto}.desktop-body{grid-template-columns:1fr}.side{display:none}.dash-grid,.screen-grid{grid-template-columns:1fr}.phone{right:10px;top:300px;width:120px}.voice-card{left:4px;bottom:10px;width:185px}.safety-card{display:none}.value-strip{margin-top:0}.value-shell{grid-template-columns:1fr 1fr}.value:nth-child(3){border-left:0}.value:nth-child(n+3){border-top:1px solid rgba(255,255,255,.1)}.problem-grid{gap:36px}.pain-grid{grid-template-columns:1fr}.showcase-head,.pricing-head{align-items:flex-start;flex-direction:column}.showcase-card{padding:18px}.showcase-copy h3{font-size:34px}.journey-line{grid-template-columns:1fr;gap:22px}.journey-line:before{display:none}.jstep{display:grid;grid-template-columns:48px 1fr;column-gap:16px}.jstep h3{margin:4px 0 6px}.jstep p{grid-column:2}.roles-grid,.ai-points,.security-board{grid-template-columns:1fr}.role-card.carer{grid-column:auto}.security-card.wide{grid-column:auto}.cta-shell{padding:38px 24px}.cta-shell h2{font-size:38px}.cta-actions{flex-direction:column}.footer-grid{grid-template-columns:1fr}.footer-bottom{flex-direction:column}.metrics{grid-template-columns:1fr 1fr}.metric:nth-child(3){grid-column:1/-1}}
+@media(max-width:1050px){.nav-links{display:none}.mobile-toggle{display:block}.hero-grid,.problem-grid,.ai-grid,.compliance-grid,.story-grid{grid-template-columns:1fr}.cont-flow{grid-template-columns:1fr;gap:8px}.cont-arrow{transform:rotate(90deg);padding:2px 0}.hero{padding-top:120px}.product-stage{min-height:620px}.problem-copy{position:static}.roles-grid{grid-template-columns:1fr 1fr}.role-card.carer{grid-column:1/-1}.showcase-card{grid-template-columns:1fr}.pricing-grid{grid-template-columns:1fr}.price-card.featured{transform:none}.cta-shell{grid-template-columns:1fr}.cta-actions{flex-direction:row}.footer-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.container{width:min(100% - 24px,1200px)}.section{padding:78px 0}.site-nav{padding:10px 0}.nav-actions .btn-ghost,.nav-actions .btn-primary{display:none}.hero{min-height:auto;padding:104px 0 55px}.hero-grid{gap:34px}.hero h1{font-size:52px}.product-stage{min-height:510px}.desktop{position:relative;width:100%;top:auto}.desktop-body{grid-template-columns:1fr}.side{display:none}.dash-grid,.screen-grid{grid-template-columns:1fr}.phone{right:10px;top:300px;width:120px}.voice-card{left:4px;bottom:10px;width:185px}.safety-card{display:none}.value-strip{margin-top:0}.value-shell{grid-template-columns:1fr 1fr}.value:nth-child(3){border-left:0}.value:nth-child(n+3){border-top:1px solid rgba(255,255,255,.1)}.problem-grid{gap:36px}.pain-grid{grid-template-columns:1fr}.showcase-head,.pricing-head{align-items:flex-start;flex-direction:column}.showcase-card{padding:18px}.showcase-copy h3{font-size:34px}.journey-line{grid-template-columns:1fr;gap:22px}.journey-line:before{display:none}.jstep{display:grid;grid-template-columns:48px 1fr;column-gap:16px}.jstep h3{margin:4px 0 6px}.jstep p{grid-column:2}.roles-grid,.ai-points,.security-board,.story-grid,.pricing-grid{grid-template-columns:1fr}.cont-flow{grid-template-columns:1fr}.cont-arrow{transform:rotate(90deg);padding:4px 0}.role-card.carer{grid-column:auto}.security-card.wide{grid-column:auto}.cta-shell{padding:38px 24px}.cta-shell h2{font-size:38px}.cta-actions{flex-direction:column}.footer-grid{grid-template-columns:1fr}.footer-bottom{flex-direction:column}.metrics{grid-template-columns:1fr 1fr}.metric:nth-child(3){grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 `}</style>
 
@@ -346,9 +350,10 @@ footer{background:#071a14;color:#fff;padding:58px 0 28px}.footer-grid{display:gr
             CAREi
           </a>
           <nav className="nav-links">
+            <a href="#continuity">Continuity</a>
             <a href="#platform">Platform</a>
             <a href="#workflow">How it works</a>
-            <a href="#roles">For teams</a>
+            <a href="#story">Our story</a>
             <a href="#security">Security</a>
             <a href="#pricing">Pricing</a>
           </nav>
@@ -365,18 +370,18 @@ footer{background:#071a14;color:#fff;padding:58px 0 28px}.footer-grid{display:gr
         <section className="hero">
           <div className="container hero-grid">
             <div className="hero-copy reveal">
-              <div className="hero-badge"><span className="pulse"></span>AI-powered care management, built around the visit</div>
-              <h1>Run safer, smarter care from <span>one connected platform.</span></h1>
-              <p>CAREi helps carers document faster, supervisors respond sooner, and managers keep every visit, medication, handover and audit trail connected from one place.</p>
+              <div className="hero-badge"><span className="pulse"></span>Care management for domiciliary care agencies</div>
+              <h1>Care doesn’t end when <span>a visit ends.</span></h1>
+              <p>CAREi helps important information carry forward between care visits — so observations, preferences and changes aren’t lost when one carer hands over to another. Voice-first documentation, medication confirmation and carer-to-carer continuity in one platform.</p>
               <div className="hero-actions">
-                <a href={`${APP_URL}/login`}><button className="btn btn-hero btn-green">Start free trial →</button></a>
-                <a href="#platform"><button className="btn btn-hero btn-ghost">Watch product tour</button></a>
+                <a href="mailto:sales@careiapp.com"><button className="btn btn-hero btn-green">Book a demonstration →</button></a>
+                <a href="#continuity"><button className="btn btn-hero btn-ghost">See how continuity works</button></a>
               </div>
               <div className="hero-micro">
+                <span><i>✓</i>Continuity of care</span>
                 <span><i>✓</i>Voice-first documentation</span>
                 <span><i>✓</i>Digital MAR</span>
                 <span><i>✓</i>Lone-worker safety</span>
-                <span><i>✓</i>Role-based oversight</span>
               </div>
             </div>
             <div className="product-stage reveal" ref={stageRef} onMouseMove={handleStageMove} onMouseLeave={resetStageTilt}>
@@ -446,7 +451,7 @@ footer{background:#071a14;color:#fff;padding:58px 0 28px}.footer-grid{display:gr
         <div className="value-strip">
           <div className="container">
             <div className="value-shell reveal">
-              <div className="value"><div className="value-icon">◌</div><h3>One connected record</h3><p>Visits, notes, medication, care plans and alerts stay together around the client.</p></div>
+              <div className="value"><div className="value-icon">◌</div><h3>Continuity between visits</h3><p>Observations, preferences and follow-ups carry forward so the next carer arrives informed.</p></div>
               <div className="value"><div className="value-icon">⌁</div><h3>Less typing, more care</h3><p>Voice capture and progressive documentation reduce the burden of end-of-shift admin.</p></div>
               <div className="value"><div className="value-icon">⌖</div><h3>Safer lone working</h3><p>Built-in check-ins, GPS-aware alerts and supervisor escalation support carers in the field.</p></div>
               <div className="value"><div className="value-icon">✓</div><h3>Audit-ready by design</h3><p>Timestamped, role-based records make review, reporting and inspection preparation simpler.</p></div>
@@ -458,16 +463,69 @@ footer{background:#071a14;color:#fff;padding:58px 0 28px}.footer-grid{display:gr
         <section className="section problem">
           <div className="container problem-grid">
             <div className="problem-copy reveal">
-              <div className="eyebrow">Why CAREi</div>
-              <h2 className="h2">Care teams do not need more software. They need less friction.</h2>
-              <p className="lead">CAREi is designed around what actually happens before, during and after a care visit — so carers can focus on people while managers keep visibility without chasing paperwork.</p>
+              <div className="eyebrow">The continuity problem</div>
+              <h2 className="h2">What happens when important information doesn’t reach the next carer?</h2>
+              <p className="lead">In domiciliary care, different carers visit the same person across the week. A swelling ankle noticed on Tuesday, a preference mentioned on Thursday, a change in appetite on Saturday — when these observations live in isolated visit notes, the next carer starts from scratch.</p>
             </div>
             <div className="pain-grid">
-              <article className="pain reveal"><div className="pain-num">01</div><h3>Documentation that happens during care</h3><p>Capture notes by voice, confirm medication in a few taps and progressively build the visit record instead of completing a long form afterwards.</p></article>
-              <article className="pain reveal"><div className="pain-num">02</div><h3>Handovers that do not depend on memory</h3><p>Important observations and outstanding actions can flow directly into the next carer’s briefing.</p></article>
-              <article className="pain reveal"><div className="pain-num">03</div><h3>Alerts that reach the right person</h3><p>Supervisors can see exceptions, safety concerns and visit issues as they happen instead of discovering them at the end of the day.</p></article>
-              <article className="pain reveal"><div className="pain-num">04</div><h3>Records managers can actually use</h3><p>Searchable, structured information turns everyday care activity into operational visibility and audit evidence.</p></article>
+              <article className="pain reveal"><div className="pain-num">01</div><h3>Notes record — they don’t inform</h3><p>A visit note documents what happened. It does nothing to ensure the next carer actually sees it before their visit.</p></article>
+              <article className="pain reveal"><div className="pain-num">02</div><h3>Handovers depend on memory</h3><p>Verbal updates and end-of-day messages lose detail. Small changes accumulate unnoticed until they become incidents.</p></article>
+              <article className="pain reveal"><div className="pain-num">03</div><h3>Follow-ups fall through gaps</h3><p>“Check the swelling next visit” only works if the next carer knows to check — and someone confirms they did.</p></article>
+              <article className="pain reveal"><div className="pain-num">04</div><h3>Managers can’t see the thread</h3><p>Without a connected record, a manager can’t tell whether an observation was acknowledged, updated or quietly dropped.</p></article>
             </div>
+          </div>
+        </section>
+
+        {/* CONTINUITY */}
+        <section id="continuity" className="section continuity">
+          <div className="container">
+            <div className="continuity-head reveal">
+              <div className="eyebrow">CAREi Continuity</div>
+              <h2 className="h2">One observation, followed through — not just recorded.</h2>
+              <p className="lead">CAREi turns what a carer notices into something the whole team follows: recorded once, handed to the next carer, acknowledged, updated at each visit and visible to the manager until it’s resolved.</p>
+            </div>
+            <div className="cont-flow reveal">
+              <div className="cont-step">
+                <div className="cont-day">Tuesday · 09:40</div>
+                <div className="cont-card">
+                  <span className="cont-tag recorded">Recorded</span>
+                  <b>Margaret Ellis — morning visit</b>
+                  <p>“Mild swelling in left ankle. Elevated during visit. No pain reported.”</p>
+                  <small>Recorded by voice note · M. Evans</small>
+                </div>
+              </div>
+              <div className="cont-arrow">→</div>
+              <div className="cont-step">
+                <div className="cont-day">Wednesday · 08:55</div>
+                <div className="cont-card">
+                  <span className="cont-tag handed">Handed over</span>
+                  <b>Next carer briefed</b>
+                  <p>J. Okafor sees the observation in her pre-visit briefing — before she leaves for Margaret’s home.</p>
+                  <small>Appears in visit briefing automatically</small>
+                </div>
+              </div>
+              <div className="cont-arrow">→</div>
+              <div className="cont-step">
+                <div className="cont-day">Thursday · 09:15</div>
+                <div className="cont-card">
+                  <span className="cont-tag ack">Updated</span>
+                  <b>Followed up at next visit</b>
+                  <p>“Swelling reduced. Continued elevation advice. Fluids encouraged.”</p>
+                  <small>Update linked to the original observation</small>
+                </div>
+              </div>
+              <div className="cont-arrow">→</div>
+              <div className="cont-step">
+                <div className="cont-day">Manager view</div>
+                <div className="cont-card">
+                  <span className="cont-tag managed">Visible</span>
+                  <b>Nothing quietly dropped</b>
+                  <p>The manager sees the full thread: who observed, who followed up, and whether it’s resolved.</p>
+                  <small>Escalation path if it isn’t</small>
+                </div>
+              </div>
+            </div>
+            <p className="cont-note reveal">Handover generation is live today. Cross-visit observation tracking and acknowledgement are being developed with early adopter agencies — this is the direction CAREi is built around, and demos show exactly where it stands.</p>
           </div>
         </section>
 
@@ -636,6 +694,26 @@ footer{background:#071a14;color:#fff;padding:58px 0 28px}.footer-grid{display:gr
           </div>
         </section>
 
+        {/* FOUNDER */}
+        <section id="story" className="section story">
+          <div className="container story-grid">
+            <div className="story-copy reveal">
+              <div className="eyebrow">Built for the carer, by a carer</div>
+              <h2 className="h2">CAREi started on the frontline, not in a boardroom.</h2>
+              <p className="lead">CAREi was founded by someone who has delivered care visits, written notes in car parks between calls, and relied on handovers that didn’t always arrive. The product is shaped by that experience — and by time spent with working carers and agency managers understanding where information actually gets lost.</p>
+              <p className="lead" style={{ marginTop: 16 }}>The carer is who we build for. Continuity is the problem we solve.</p>
+            </div>
+            <div className="story-card reveal">
+              <div className="story-quote-mark">“</div>
+              <p className="story-quote">Every agency knows the problem: the note was written, but nobody saw it. We’re building the system that closes that gap — visit by visit.</p>
+              <div className="story-sign">
+                <b>Founder, CAREi</b>
+                <span>Frontline care background · Built with practising carers and agency managers</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* COMPLIANCE */}
         <section id="security" className="section compliance">
           <div className="container compliance-grid">
@@ -670,7 +748,7 @@ footer{background:#071a14;color:#fff;padding:58px 0 28px}.footer-grid{display:gr
                 const featured = plan.slug === 'professional'
                 const features = PLAN_FEATURES[plan.slug] || []
                 const desc = PLAN_DESCRIPTIONS[plan.slug] || ''
-                const cta = PLAN_CTA[plan.slug] || 'Start free trial'
+                const cta = PLAN_CTA[plan.slug] || 'Get started'
                 const ctaHref = plan.billing_model === 'custom' ? 'mailto:sales@careiapp.com' : `${APP_URL}/login`
                 return (
                   <div className={`price-card reveal${featured ? ' featured' : ''}`} key={plan.slug}>
@@ -696,12 +774,12 @@ footer{background:#071a14;color:#fff;padding:58px 0 28px}.footer-grid{display:gr
           <div className="container">
             <div className="cta-shell reveal">
               <div>
-                <h2>Make every visit easier to deliver, easier to oversee and easier to prove.</h2>
-                <p>See how CAREi can bring documentation, medication, handovers, safety and management visibility into one connected care workflow.</p>
+                <h2>See what changes when the next carer already knows.</h2>
+                <p>Book a demonstration and we’ll walk through how CAREi carries observations, medication records and handovers forward between visits — using your agency’s real workflow.</p>
               </div>
               <div className="cta-actions">
-                <a href="mailto:sales@careiapp.com"><button className="btn btn-green">Book a live demo</button></a>
-                <a href={`${APP_URL}/login`}><button className="btn btn-ghost">Start free trial</button></a>
+                <a href="mailto:sales@careiapp.com"><button className="btn btn-green">Book a demonstration</button></a>
+                <a href={`${APP_URL}/login`}><button className="btn btn-ghost">Get started</button></a>
               </div>
             </div>
           </div>
@@ -717,10 +795,11 @@ footer{background:#071a14;color:#fff;padding:58px 0 28px}.footer-grid{display:gr
                 <span className="brand-mark"><img src="/logo.jpg" alt="" /></span>
                 CAREi
               </a>
-              <p className="footer-desc">A connected care-management platform for carers, supervisors and managers — from the first clock-in to the final audit trail.</p>
+              <p className="footer-desc">Care management for domiciliary care agencies, built around continuity of care. For the carer, by a carer.</p>
             </div>
             <div className="footer-col">
               <h4>Product</h4>
+              <a href="#continuity">Continuity</a>
               <a href="#platform">Platform</a>
               <a href="#workflow">Workflow</a>
               <a href="#roles">For teams</a>
