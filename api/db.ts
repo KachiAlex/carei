@@ -457,6 +457,15 @@ async function runMigrations() {
         created_at TIMESTAMPTZ DEFAULT NOW()
       )
     `
+    // Repair pre-tenant installs: prod's audit_logs was visit-centric
+    // (visit_id/carer_id/entity_type NOT NULL) and missing these columns
+    await sql`ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS user_id TEXT`
+    await sql`ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS tenant_id TEXT`
+    await sql`ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS resource TEXT`
+    await sql`ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS ip_address TEXT`
+    await sql`ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS user_agent TEXT`
+    await sql`ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS status_code INTEGER`
+    await sql`ALTER TABLE audit_logs ALTER COLUMN IF EXISTS entity_type DROP NOT NULL`
     await sql`CREATE INDEX IF NOT EXISTS idx_audit_logs_tenant ON audit_logs(tenant_id)`
     await sql`CREATE INDEX IF NOT EXISTS idx_audit_logs_user ON audit_logs(user_id)`
     await sql`CREATE INDEX IF NOT EXISTS idx_audit_logs_created ON audit_logs(created_at)`

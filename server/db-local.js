@@ -276,6 +276,35 @@ async function runMigrations() {
     await sql`ALTER TABLE IF EXISTS client_settings ALTER COLUMN id DROP DEFAULT`
     await sql`ALTER TABLE IF EXISTS client_settings ALTER COLUMN id TYPE TEXT USING id::text`
   })
+
+  // audit_logs predates the tenant schema: prod has a visit-centric shape
+  // (visit_id/carer_id/entity_type) missing every column logAuditEvent and
+  // the audit-logs endpoint need — all audit writes have been failing.
+  await run(53, 'repair_audit_logs_schema', async () => {
+    await sql`
+      CREATE TABLE IF NOT EXISTS audit_logs (
+        id TEXT PRIMARY KEY,
+        user_id TEXT,
+        tenant_id TEXT,
+        action TEXT NOT NULL,
+        resource TEXT,
+        ip_address TEXT,
+        user_agent TEXT,
+        status_code INTEGER,
+        details JSONB,
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      )
+    `
+    await sql`ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS user_id TEXT`
+    await sql`ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS tenant_id TEXT`
+    await sql`ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS resource TEXT`
+    await sql`ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS ip_address TEXT`
+    await sql`ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS user_agent TEXT`
+    await sql`ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS status_code INTEGER`
+    await sql`ALTER TABLE audit_logs ALTER COLUMN IF EXISTS entity_type DROP NOT NULL`
+    await sql`CREATE INDEX IF NOT EXISTS idx_audit_logs_tenant ON audit_logs(tenant_id)`
+    await sql`CREATE INDEX IF NOT EXISTS idx_audit_logs_created ON audit_logs(created_at)`
+  })
 }
 
 // ─── Helper functions ───
