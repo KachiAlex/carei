@@ -14,12 +14,10 @@ Production Postgres (`carei-db` container, docker volume `server_carei_pgdata`) 
 - **VM-loss protection**: daily disk snapshot schedule `carei-daily-snap`
   (02:00, 14-day retention, snapshots kept on disk delete) attached to the
   `carei-api` boot disk — covers the whole postgres volume.
-- The script also attempts a GCS upload to `gs://carei-db-backups-348910516`
-  (bucket exists, 90-day lifecycle). It currently warns + skips because the
-  VM's access scopes lack `devstorage` — to enable, add the
+- The script also uploads each dump to `gs://carei-db-backups-348910516`
+  (bucket exists, 90-day lifecycle). Enabled 2026-12-11 by adding the
   `https://www.googleapis.com/auth/devstorage.read_write` scope to the
-  `carei-api` instance (requires a brief stop) and the upload starts working
-  with no other change.
+  `carei-api` instance service account (requires an instance stop to change).
 
 ## Manual backup
 
