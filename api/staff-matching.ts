@@ -119,12 +119,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     try {
       if (tenantId) {
         availabilityRows = await sql`
-          SELECT user_id, day_of_week, start_time, end_time, available
-          FROM availability
+          SELECT carer_id AS user_id, day_of_week, start_time, end_time, is_available AS available
+          FROM carer_availability
           WHERE tenant_id = ${tenantId}
         ` as any[]
       } else {
-        availabilityRows = await sql`SELECT user_id, day_of_week, start_time, end_time, available FROM availability` as any[]
+        availabilityRows = await sql`SELECT carer_id AS user_id, day_of_week, start_time, end_time, is_available AS available FROM carer_availability` as any[]
       }
     } catch {}
 

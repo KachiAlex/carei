@@ -75,12 +75,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       let dbsRows: any[]
       if (tenantId) {
         dbsRows = await sql`
-          SELECT user_id, status, expiry_date, issue_date, checked_at
+          SELECT carer_id AS user_id, carer_name, status, expiry_date, issue_date, updated_at AS checked_at
           FROM dbs_checks
           WHERE tenant_id = ${tenantId}
         ` as any[]
       } else {
-        dbsRows = await sql`SELECT user_id, status, expiry_date, issue_date, checked_at FROM dbs_checks` as any[]
+        dbsRows = await sql`SELECT carer_id AS user_id, carer_name, status, expiry_date, issue_date, updated_at AS checked_at FROM dbs_checks` as any[]
       }
 
       for (const dbs of dbsRows) {
@@ -89,7 +89,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             category: 'dbs',
             item: `DBS check expired`,
             status: 'non-compliant',
-            detail: `DBS for user ${dbs.user_id} has expired`,
+            detail: `DBS for user ${dbs.carer_name || dbs.user_id} has expired`,
             dueDate: dbs.expiry_date,
             cqcStatement: 'Safe recruitment practices including DBS checks',
           })
@@ -98,7 +98,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             category: 'dbs',
             item: `DBS check expiring soon`,
             status: 'warning',
-            detail: `DBS for user ${dbs.user_id} expires on ${dbs.expiry_date}`,
+            detail: `DBS for user ${dbs.carer_name || dbs.user_id} expires on ${dbs.expiry_date}`,
             dueDate: dbs.expiry_date,
             cqcStatement: 'Safe recruitment practices including DBS checks',
           })
@@ -107,7 +107,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             category: 'dbs',
             item: `DBS check pending`,
             status: 'warning',
-            detail: `DBS check for user ${dbs.user_id} is pending`,
+            detail: `DBS check for user ${dbs.carer_name || dbs.user_id} is pending`,
             cqcStatement: 'Safe recruitment practices including DBS checks',
           })
         }
@@ -121,12 +121,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       let trainingRows: any[]
       if (tenantId) {
         trainingRows = await sql`
-          SELECT user_id, course_name, status, expiry_date, completed_date
-          FROM training_records
+          SELECT carer_id AS user_id, carer_name, course_name, status, expiry_date, completion_date AS completed_date
+          FROM training_certifications
           WHERE tenant_id = ${tenantId}
         ` as any[]
       } else {
-        trainingRows = await sql`SELECT user_id, course_name, status, expiry_date, completed_date FROM training_records` as any[]
+        trainingRows = await sql`SELECT carer_id AS user_id, carer_name, course_name, status, expiry_date, completion_date AS completed_date FROM training_certifications` as any[]
       }
 
       for (const t of trainingRows) {
@@ -135,7 +135,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             category: 'training',
             item: `Training expired: ${t.course_name}`,
             status: 'non-compliant',
-            detail: `${t.course_name} for user ${t.user_id} has expired`,
+            detail: `${t.course_name} for user ${t.carer_name || t.user_id} has expired`,
             dueDate: t.expiry_date,
             cqcStatement: 'Staff training and development',
           })
@@ -144,7 +144,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             category: 'training',
             item: `Training expiring: ${t.course_name}`,
             status: 'warning',
-            detail: `${t.course_name} for user ${t.user_id} expires on ${t.expiry_date}`,
+            detail: `${t.course_name} for user ${t.carer_name || t.user_id} expires on ${t.expiry_date}`,
             dueDate: t.expiry_date,
             cqcStatement: 'Staff training and development',
           })
@@ -157,21 +157,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       let supRows: any[]
       if (tenantId) {
         supRows = await sql`
-          SELECT user_id, last_date, next_due_date, status
+          SELECT carer_id AS user_id, carer_name, completed_at AS last_date, scheduled_date AS next_due_date, status
           FROM supervisions
           WHERE tenant_id = ${tenantId}
         ` as any[]
       } else {
-        supRows = await sql`SELECT user_id, last_date, next_due_date, status FROM supervisions` as any[]
+        supRows = await sql`SELECT carer_id AS user_id, carer_name, completed_at AS last_date, scheduled_date AS next_due_date, status FROM supervisions` as any[]
       }
 
       for (const s of supRows) {
-        if (s.status === 'overdue' || (s.next_due_date && new Date(s.next_due_date) < now)) {
+        if (s.status === 'overdue' || (s.status !== 'completed' && s.next_due_date && new Date(s.next_due_date) < now)) {
           items.push({
             category: 'supervision',
             item: `Supervision overdue`,
             status: 'non-compliant',
-            detail: `Supervision for user ${s.user_id} was due on ${s.next_due_date}`,
+            detail: `Supervision for user ${s.carer_name || s.user_id} was due on ${s.next_due_date}`,
             dueDate: s.next_due_date,
             cqcStatement: 'Staff support and supervision',
           })
@@ -180,7 +180,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             category: 'supervision',
             item: `Supervision due soon`,
             status: 'warning',
-            detail: `Supervision for user ${s.user_id} due on ${s.next_due_date}`,
+            detail: `Supervision for user ${s.carer_name || s.user_id} due on ${s.next_due_date}`,
             dueDate: s.next_due_date,
             cqcStatement: 'Staff support and supervision',
           })
@@ -193,12 +193,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       let rtwRows: any[]
       if (tenantId) {
         rtwRows = await sql`
-          SELECT user_id, status, expiry_date, checked_date
-          FROM right_to_work
+          SELECT carer_id AS user_id, carer_name, verification_status AS status, visa_expiry AS expiry_date, verified_at AS checked_date
+          FROM right_to_work_checks
           WHERE tenant_id = ${tenantId}
         ` as any[]
       } else {
-        rtwRows = await sql`SELECT user_id, status, expiry_date, checked_date FROM right_to_work` as any[]
+        rtwRows = await sql`SELECT carer_id AS user_id, carer_name, verification_status AS status, visa_expiry AS expiry_date, verified_at AS checked_date FROM right_to_work_checks` as any[]
       }
 
       for (const r of rtwRows) {
@@ -207,7 +207,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             category: 'rightToWork',
             item: `Right to work expired`,
             status: 'non-compliant',
-            detail: `Right to work check for user ${r.user_id} has expired`,
+            detail: `Right to work check for user ${r.carer_name || r.user_id} has expired`,
             dueDate: r.expiry_date,
             cqcStatement: 'Safe recruitment and employment checks',
           })
@@ -216,7 +216,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             category: 'rightToWork',
             item: `Right to work expiring`,
             status: 'warning',
-            detail: `Right to work for user ${r.user_id} expires on ${r.expiry_date}`,
+            detail: `Right to work for user ${r.carer_name || r.user_id} expires on ${r.expiry_date}`,
             dueDate: r.expiry_date,
             cqcStatement: 'Safe recruitment and employment checks',
           })
@@ -266,7 +266,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             AND medications IS NOT NULL
             AND medications::text != '[]'
             AND medications::text != 'null'
-            AND med_signed_off = false
+            AND EXISTS (
+              SELECT 1 FROM jsonb_array_elements(medications) m
+              WHERE COALESCE(m->>'status', 'pending') NOT IN ('confirmed', 'skipped', 'refused', 'delayed')
+            )
             AND clock_in_at >= ${sevenDaysAgo.toISOString()}
         ` as any[]
         unsignedMedCount = parseInt(unsigned[0]?.count || '0', 10)

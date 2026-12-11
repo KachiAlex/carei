@@ -70,7 +70,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (userId) {
         try { await client.query('DELETE FROM caregiver_client_assignments WHERE caregiver_id = $1', [userId]) } catch (e: any) { results.userErrors = [...(results.userErrors || []), `assignments: ${e.message}`] }
         try { await client.query('DELETE FROM tenant_users WHERE user_id = $1', [userId]) } catch (e: any) { results.userErrors = [...(results.userErrors || []), `tenant_users: ${e.message}`] }
-        try { await client.query('DELETE FROM visit_drafts WHERE user_id = $1', [userId]) } catch (e: any) { results.userErrors = [...(results.userErrors || []), `visit_drafts: ${e.message}`] }
+        try { await client.query('DELETE FROM visit_drafts WHERE visit_id IN (SELECT id FROM visits WHERE carer_id = $1)', [userId]) } catch (e: any) { results.userErrors = [...(results.userErrors || []), `visit_drafts: ${e.message}`] }
         try { await client.query('DELETE FROM users WHERE id = $1', [userId]) } catch (e: any) { results.userErrors = [...(results.userErrors || []), `users: ${e.message}`] }
         results.userDeleted = !results.userErrors
       }
@@ -81,10 +81,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         try { await client.query('DELETE FROM medication_logs WHERE client_id = $1', [clientId]) } catch (e: any) { results.clientErrors = [...(results.clientErrors || []), `medication_logs: ${e.message}`] }
         try { await client.query('DELETE FROM body_map_marks WHERE client_id = $1', [clientId]) } catch (e: any) { results.clientErrors = [...(results.clientErrors || []), `body_map_marks: ${e.message}`] }
         try { await client.query('DELETE FROM family_messages WHERE client_id = $1', [clientId]) } catch (e: any) { results.clientErrors = [...(results.clientErrors || []), `family_messages: ${e.message}`] }
-        try { await client.query('DELETE FROM visit_drafts WHERE client_id = $1', [clientId]) } catch (e: any) { results.clientErrors = [...(results.clientErrors || []), `visit_drafts: ${e.message}`] }
+        try { await client.query('DELETE FROM visit_drafts WHERE visit_id IN (SELECT id FROM visits WHERE client_id = $1)', [clientId]) } catch (e: any) { results.clientErrors = [...(results.clientErrors || []), `visit_drafts: ${e.message}`] }
+        try { await client.query('DELETE FROM sos_alerts WHERE visit_id IN (SELECT id FROM visits WHERE client_id = $1)', [clientId]) } catch (e: any) { results.clientErrors = [...(results.clientErrors || []), `sos_alerts: ${e.message}`] }
         try { await client.query('DELETE FROM visits WHERE client_id = $1', [clientId]) } catch (e: any) { results.clientErrors = [...(results.clientErrors || []), `visits: ${e.message}`] }
         try { await client.query('DELETE FROM scheduled_visits WHERE client_id = $1', [clientId]) } catch (e: any) { results.clientErrors = [...(results.clientErrors || []), `scheduled_visits: ${e.message}`] }
-        try { await client.query('DELETE FROM sos_alerts WHERE client_id = $1', [clientId]) } catch (e: any) { results.clientErrors = [...(results.clientErrors || []), `sos_alerts: ${e.message}`] }
         try { await client.query('DELETE FROM incidents WHERE client_id = $1', [clientId]) } catch (e: any) { results.clientErrors = [...(results.clientErrors || []), `incidents: ${e.message}`] }
         try { await client.query('DELETE FROM voice_memos WHERE client_id = $1', [clientId]) } catch (e: any) { results.clientErrors = [...(results.clientErrors || []), `voice_memos: ${e.message}`] }
         try { await client.query('DELETE FROM clients WHERE id = $1', [clientId]) } catch (e: any) { results.clientErrors = [...(results.clientErrors || []), `clients: ${e.message}`] }

@@ -32,9 +32,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           // Get list of potential contacts (managers if carer, all carers if manager)
           if (contacts === 'true') {
             const contactsList = await tenantSql`
-              SELECT id, name, role FROM tenant_users
-              WHERE tenant_id = ${tenantId} AND id != ${currentUserId}
-              ORDER BY name
+              SELECT u.id, u.name, tu.role FROM tenant_users tu
+              JOIN users u ON u.id = tu.user_id
+              WHERE tu.tenant_id = ${tenantId} AND tu.user_id != ${currentUserId}
+              ORDER BY u.name
             ` as any[]
             res.status(200).json({ contacts: contactsList })
             return
@@ -152,8 +153,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           } else {
             // Get recipient name
             const recipient = await tenantSql`
-              SELECT name, role FROM tenant_users
-              WHERE id = ${recipientId} AND tenant_id = ${tenantId}
+              SELECT u.name, tu.role FROM tenant_users tu
+              JOIN users u ON u.id = tu.user_id
+              WHERE tu.user_id = ${recipientId} AND tu.tenant_id = ${tenantId}
               LIMIT 1
             ` as any[]
             const recipientName = recipient[0]?.name || 'Unknown'

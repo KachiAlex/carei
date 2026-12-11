@@ -260,9 +260,11 @@ async function runMigrations() {
         side TEXT DEFAULT 'anterior',
         type TEXT DEFAULT 'skin_integrity',
         note TEXT,
+        photo_url TEXT,
         created_at TIMESTAMPTZ DEFAULT NOW()
       )
     `
+    await sql`ALTER TABLE body_map_marks ADD COLUMN IF NOT EXISTS photo_url TEXT`
     await sql`ALTER TABLE clients ADD COLUMN IF NOT EXISTS pbs_framework JSONB`
     await sql`
       CREATE TABLE IF NOT EXISTS agencies (

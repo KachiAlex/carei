@@ -312,6 +312,52 @@ async function runMigrations() {
     await sql`CREATE INDEX IF NOT EXISTS idx_audit_logs_tenant ON audit_logs(tenant_id)`
     await sql`CREATE INDEX IF NOT EXISTS idx_audit_logs_created ON audit_logs(created_at)`
   })
+
+  // invites table was never ported here from api/db.ts migration 6 — the
+  // /api/invites and /api/bulk-invites endpoints have never worked in prod
+  await run(54, 'create_invites', async () => {
+    await sql`
+      CREATE TABLE IF NOT EXISTS invites (
+        id TEXT PRIMARY KEY,
+        tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+        code TEXT NOT NULL UNIQUE,
+        email TEXT NOT NULL,
+        role TEXT NOT NULL DEFAULT 'carer',
+        created_by TEXT REFERENCES users(id),
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        expires_at TIMESTAMPTZ NOT NULL,
+        used BOOLEAN DEFAULT FALSE,
+        used_by TEXT REFERENCES users(id),
+        used_at TIMESTAMPTZ
+      )
+    `
+    await sql`CREATE INDEX IF NOT EXISTS idx_invites_code ON invites(code)`
+    await sql`CREATE INDEX IF NOT EXISTS idx_invites_tenant ON invites(tenant_id)`
+  })
+
+  // body-map.ts INSERTs photo_url but the column was never created — photo
+  // attachments on body-map marks 500 in prod. The table itself was also
+  // never declared here, so create it for fresh installs too.
+  await run(55, 'body_map_marks_schema', async () => {
+    await sql`
+      CREATE TABLE IF NOT EXISTS body_map_marks (
+        id TEXT PRIMARY KEY,
+        visit_id TEXT NOT NULL,
+        client_id TEXT,
+        carer_id TEXT,
+        x INTEGER NOT NULL,
+        y INTEGER NOT NULL,
+        side TEXT DEFAULT 'anterior',
+        type TEXT DEFAULT 'skin_integrity',
+        note TEXT,
+        photo_url TEXT,
+        tenant_id TEXT,
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      )
+    `
+    await sql`ALTER TABLE body_map_marks ADD COLUMN IF NOT EXISTS photo_url TEXT`
+    await sql`ALTER TABLE body_map_marks ADD COLUMN IF NOT EXISTS tenant_id TEXT`
+  })
 }
 
 // ─── Helper functions ───

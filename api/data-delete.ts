@@ -38,20 +38,66 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return
       }
 
+      let totalDeleted = 0
+
+      // Email/user-keyed tables have no tenant_id — must run before users and
+      // family_members are deleted (their emails are the only join keys)
+      const keyedDeletes: [string, string][] = [
+        ['otp_codes', `DELETE FROM otp_codes WHERE email IN (SELECT email FROM users WHERE tenant_id = $1) OR email IN (SELECT email FROM family_members WHERE tenant_id = $1)`],
+        ['login_attempts', `DELETE FROM login_attempts WHERE email IN (SELECT email FROM users WHERE tenant_id = $1) OR email IN (SELECT email FROM family_members WHERE tenant_id = $1)`],
+        ['push_tokens', `DELETE FROM push_tokens WHERE user_id IN (SELECT id FROM users WHERE tenant_id = $1)`],
+      ]
+      for (const [name, q] of keyedDeletes) {
+        try {
+          const result = await sql.query(q, [tenantId]) as any
+          totalDeleted += result?.rowCount || 0
+        } catch (err) {
+          console.error(`Failed to delete from ${name}:`, err)
+        }
+      }
+
       const tables = [
         'voice_memos',
         'body_map_marks',
         'incidents',
         'medication_logs',
+        'task_logs',
+        'tasks',
+        'visit_drafts',
+        'sos_alerts',
+        'family_messages',
+        'family_members',
+        'messages',
+        'conversations',
+        'travel_logs',
+        'outcome_indicators',
+        'reports',
+        'documents',
+        'dbs_checks',
+        'right_to_work_checks',
+        'training_certifications',
+        'supervisions',
+        'leave_requests',
+        'carer_availability',
+        'clash_detection_settings',
+        'data_retention_policies',
+        'device_wipe_commands',
+        'client_requests',
+        'client_settings',
+        'invite_links',
+        'invites',
+        'assistant_sessions',
+        'security_events',
+        'drug_interactions',
         'visits',
         'scheduled_visits',
         'caregiver_client_assignments',
         'tenant_users',
         'clients',
+        'agencies',
         'audit_logs',
       ]
 
-      let totalDeleted = 0
       for (const table of tables) {
         try {
           const result = await sql.query(`DELETE FROM ${table} WHERE tenant_id = $1`, [tenantId]) as any
