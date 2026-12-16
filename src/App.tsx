@@ -54,7 +54,9 @@ function useSecureBoot() {
     // Load encrypted auth data into memory cache on boot. Rendering is
     // gated on this completing so no authenticated request can fire
     // before the token is hydrated (prevents 401 bursts + refresh churn
-    // on every reload).
+    // on every reload). Hard deadline: storage must never wedge the app —
+    // on timeout we proceed unauthenticated rather than hang on a spinner.
+    const deadline = setTimeout(() => setReady(true), 6000)
     const boot = async () => {
       try {
         const token = await secureGet('token')
@@ -84,6 +86,7 @@ function useSecureBoot() {
         const user = await secureGet('user')
         if (user) setUser(user)
       } finally {
+        clearTimeout(deadline)
         setReady(true)
       }
     }

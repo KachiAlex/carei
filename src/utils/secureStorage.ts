@@ -18,6 +18,18 @@ async function nativeStore() {
   return mod.SecureStorage
 }
 
+// Native plugin calls are raced against a deadline — a wedged keychain
+// read or bridge call must never block app boot. On timeout the caller
+// falls through to the localStorage path.
+const NATIVE_TIMEOUT_MS = 4000
+
+function withTimeout<T>(promise: Promise<T>, fallback: T): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((resolve) => setTimeout(() => resolve(fallback), NATIVE_TIMEOUT_MS)),
+  ])
+}
+
 async function getOrCreateMasterKey(): Promise<CryptoKey> {
   const raw = localStorage.getItem(MASTER_KEY_NAME)
   if (raw) {
@@ -69,10 +81,14 @@ async function legacyGet(key: string): Promise<string | null> {
 
 export async function secureSet(key: string, value: string): Promise<void> {
   if (isNative()) {
-    const store = await nativeStore()
-    await store.set(STORAGE_PREFIX + key, value)
-    localStorage.removeItem(STORAGE_PREFIX + key)
-    return
+    try {
+      const store = await withTimeout(nativeStore(), null)
+      if (store) {
+        await withTimeout(store.set(STORAGE_PREFIX + key, value), undefined)
+        localStorage.removeItem(STORAGE_PREFIX + key)
+        return
+      }
+    } catch { /* fall through to localStorage write */ }
   }
   if (!crypto.subtle) {
     localStorage.setItem(STORAGE_PREFIX + key, value)
@@ -91,9 +107,11 @@ export async function secureSet(key: string, value: string): Promise<void> {
 export async function secureGet(key: string): Promise<string | null> {
   if (isNative()) {
     try {
-      const store = await nativeStore()
-      const value = await store.get(STORAGE_PREFIX + key)
-      if (value != null) return String(value)
+      const store = await withTimeout(nativeStore(), null)
+      if (store) {
+        const value = await withTimeout(store.get(STORAGE_PREFIX + key), null)
+        if (value != null) return String(value)
+      }
     } catch {
       // key absent or plugin error — try legacy migration below
     }
@@ -111,8 +129,8 @@ export async function secureGet(key: string): Promise<string | null> {
 export async function secureRemove(key: string): Promise<void> {
   if (isNative()) {
     try {
-      const store = await nativeStore()
-      await store.remove(STORAGE_PREFIX + key)
+      const store = await withTimeout(nativeStore(), null)
+      if (store) await withTimeout(store.remove(STORAGE_PREFIX + key), undefined)
     } catch { /* key may not exist */ }
   }
   localStorage.removeItem(STORAGE_PREFIX + key)
@@ -121,11 +139,13 @@ export async function secureRemove(key: string): Promise<void> {
 export async function secureWipe(): Promise<void> {
   if (isNative()) {
     try {
-      const store = await nativeStore()
-      const keys = await store.keys()
-      await Promise.all(
-        keys.filter((k) => k.startsWith(STORAGE_PREFIX)).map((k) => store.remove(k).catch(() => {}))
-      )
+      const store = await withTimeout(nativeStore(), null)
+      if (store) {
+        const keys = await withTimeout(store.keys(), [] as string[])
+        await Promise.all(
+          keys.filter((k) => k.startsWith(STORAGE_PREFIX)).map((k) => withTimeout(store.remove(k), false).catch(() => {}))
+        )
+      }
     } catch { /* fall through to localStorage wipe */ }
   }
   const keys = Object.keys(localStorage).filter((k) => k.startsWith(STORAGE_PREFIX))
